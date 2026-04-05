@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: 'Outfit', sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-[#F9FAFB] text-[#1F2937];
+  }
+}
+
+.medical-gradient {
+  background: linear-gradient(135deg, #2563EB 0%, #10B981 100%);
+}
+
+.glass-morphism {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
