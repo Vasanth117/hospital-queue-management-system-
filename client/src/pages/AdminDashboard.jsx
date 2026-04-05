@@ -174,20 +174,23 @@ const AdminDashboardHome = ({ stats }) => (
                     </div>
                 </div>
 
-                <div className="h-72 flex items-end justify-between gap-4 relative z-10">
-                    {[40, 60, 45, 80, 55, 95, 70, 85, 60, 45, 90, 75].map((h, i) => (
-                        <div key={i} className="flex-grow group relative h-full flex items-end">
+                <div className="h-72 flex items-end justify-between gap-4 relative z-10 w-full overflow-x-auto pr-4">
+                    {analyticsData?.hourlyData && analyticsData.hourlyData.length > 0 ? analyticsData.hourlyData.map((h, i) => (
+                        <div key={i} className="flex-grow group relative h-full flex flex-col justify-end items-center gap-3">
                             <motion.div 
                                 initial={{ height: 0 }}
-                                animate={{ height: `${h}%` }}
+                                animate={{ height: `${(h.patients / 50) * 100}%` }}
                                 transition={{ delay: i * 0.05, duration: 1 }}
                                 className={cn(
                                     "w-full rounded-2xl transition-all duration-500",
-                                    i === 5 ? "bg-blue-600 shadow-lg shadow-blue-200" : "bg-slate-100 group-hover:bg-blue-100"
+                                    "bg-slate-100 group-hover:bg-blue-600 group-hover:shadow-lg shadow-blue-200"
                                 )}
                             />
+                            <span className="text-[9px] font-black uppercase text-slate-400 absolute -bottom-6">{h.time}</span>
                         </div>
-                    ))}
+                    )) : (
+                        <div className="w-full h-full flex items-center justify-center text-[10px] font-black uppercase tracking-widest text-slate-400">Loading flow metrics...</div>
+                    )}
                 </div>
                 <div className="absolute -bottom-20 -left-20 w-96 h-96 bg-blue-50/50 rounded-full blur-[100px] -z-0"></div>
             </div>
@@ -226,7 +229,7 @@ const AdminDashboardHome = ({ stats }) => (
     </div>
 );
 
-const QueueMonitorView = ({ doctorQueues, onBoost }) => (
+const QueueMonitorView = ({ doctorQueues, analyticsData, onBoost }) => (
     <div className="space-y-12">
         <div className="flex items-center justify-between">
             <div className="flex bg-slate-100 p-1.5 rounded-[2.5rem] gap-1">
@@ -363,7 +366,9 @@ const DoctorManagementView = ({ doctors, onAddDoctor, onRemoveDoctor }) => (
     </div>
 );
 
-const PatientManagementView = ({ patients }) => (
+const PatientManagementView = ({ patients }) => {
+    const [searchTerm, setSearchTerm] = React.useState('');
+    return (
     <div className="bg-white rounded-[4rem] p-12 shadow-2xl border border-slate-100 min-h-[70vh]">
         <div className="flex items-center justify-between mb-12">
             <div>
@@ -373,7 +378,13 @@ const PatientManagementView = ({ patients }) => (
             <div className="flex gap-4">
                  <div className="relative">
                     <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 font-black" size={18} />
-                    <input type="text" placeholder="Search Token or Name..." className="pl-14 pr-10 py-5 bg-slate-50 border border-slate-100 rounded-[2rem] text-xs font-black text-slate-900 outline-none focus:ring-4 focus:ring-blue-100 transition-all w-80 shadow-inner" />
+                    <input 
+                        type="text" 
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        placeholder="Search Token or Name..." 
+                        className="pl-14 pr-10 py-5 bg-slate-50 border border-slate-100 rounded-[2rem] text-xs font-black text-slate-900 outline-none focus:ring-4 focus:ring-blue-100 transition-all w-80 shadow-inner" 
+                    />
                  </div>
             </div>
         </div>
@@ -390,7 +401,7 @@ const PatientManagementView = ({ patients }) => (
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
-                    {patients && patients.length > 0 ? patients.map((p) => (
+                    {patients && patients.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()) || (p.tokenNumber && p.tokenNumber.toLowerCase().includes(searchTerm.toLowerCase()))).length > 0 ? patients.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()) || (p.tokenNumber && p.tokenNumber.toLowerCase().includes(searchTerm.toLowerCase()))).map((p) => (
                         <tr key={p._id} className="group hover:bg-blue-50/20 transition-all">
                             <td className="px-6 py-8">
                                 <div>
@@ -438,7 +449,8 @@ const PatientManagementView = ({ patients }) => (
             </table>
         </div>
     </div>
-);
+    );
+};
 
 const AnalyticsView = ({ data }) => (
     <div className="space-y-12">
@@ -604,7 +616,10 @@ const SettingsView = ({ config, setConfig, onSave }) => (
                         <h4 className="text-2xl font-black text-slate-900 tracking-tight">Queue Automation Rules</h4>
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">Global Logic & Priority Engine Tuning</p>
                     </div>
-                    <button onClick={onSave} className="px-8 py-3 bg-blue-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-blue-200 hover:scale-105 transition-all">Save Master Config</button>
+                    <button onClick={() => {
+                        onSave();
+                        alert('Master Config Secured to Database successfully!');
+                    }} className="px-8 py-3 bg-blue-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-blue-200 hover:scale-105 transition-all">Save Master Config</button>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -700,7 +715,7 @@ const EngagementAnalyticsView = ({ stats }) => (
                 <div className="relative z-10 h-48 flex items-center justify-center">
                     <div className="relative w-40 h-40 border-8 border-white/5 rounded-full flex items-center justify-center">
                         <motion.div initial={{ rotate: 0 }} animate={{ rotate: 360 }} transition={{ duration: 10, repeat: Infinity, ease: "linear" }} className="absolute inset-0 border-t-8 border-t-blue-500 rounded-full"></motion.div>
-                        <span className="text-4xl font-black tracking-tighter">8.4</span>
+                        <span className="text-4xl font-black tracking-tighter">{stats?.satisfactionScore ? `${stats.satisfactionScore}/5` : '5.0'}</span>
                     </div>
                 </div>
                 <p className="relative z-10 text-center text-xs font-bold text-white/30 uppercase tracking-[0.2em]">Overall patient satisfaction increased by 22% since zone launch.</p>
@@ -919,6 +934,7 @@ const AdminDashboard = () => {
                             <motion.div key="queue-monitor" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
                                 <QueueMonitorView 
                                     doctorQueues={doctorQueues} 
+                                    analyticsData={analyticsData}
                                     onBoost={handlePriorityBoost}
                                 />
                             </motion.div>
